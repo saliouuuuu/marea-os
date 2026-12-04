@@ -27,7 +27,20 @@ require_operational: true
 require_mobile: false           # true = scarta i fissi; false = i cellulari passano solo avanti
 
 website:
-  real_site_mode: exclude       # exclude = scarta chi ha un sito vero; deprioritize = in fondo
+  real_site_mode: deprioritize  # deprioritize = sito vero in fondo alla lista; exclude = scartato
+  weak_if_http: true            # sito senza HTTPS = da ristrutturare
+  weak_site_domains:            # siti su dominio gratuito/builder = da ristrutturare
+    - wixsite.com
+    - weebly.com
+    - jimdosite.com
+    - jimdofree.com
+    - altervista.org
+    - blogspot.com
+    - webnode.it
+    - webnode.page
+    - business.site
+    - godaddysites.com
+    - strikingly.com
   social_domains:
     - instagram.com
     - facebook.com
@@ -40,10 +53,10 @@ website:
   social_hosts_with_path:       # host + prefisso del percorso
     - {host: sites.google.com, path_prefix: "/"}
     - {host: google.com, path_prefix: "/sites"}
-    - {host: business.site, path_prefix: "/"}
 
 priority:                       # ordine: punteggio, poi recensioni
   no_site: 30
+  weak_site: 25               # sito da ristrutturare: sopra i social, sotto "nessun sito"
   social_only: 20
   real_site: 0
   mobile: 12

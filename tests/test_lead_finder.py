@@ -30,6 +30,8 @@ class Tests(unittest.TestCase):
                   "https://wa.me/39333", "https://beacons.ai/x", "https://tiktok.com/@x",
                   "https://sites.google.com/view/x", "https://www.google.com/sites/x"]:
             self.assertEqual(lf.classify_website(u, CFG), "social_only", u)
+        for u in ["https://impresa-rossi.wixsite.com/home", "https://xy.business.site", "http://rossi-edile.it"]:
+            self.assertEqual(lf.classify_website(u, CFG), "weak_site", u)
         self.assertEqual(lf.classify_website("https://centro-bellezza.it", CFG), "real_site")
         self.assertEqual(lf.classify_website("https://www.google.com/maps/x", CFG), "real_site")
         self.assertEqual(lf.classify_website(None, CFG), "none")
@@ -50,14 +52,14 @@ class Tests(unittest.TestCase):
         self.assertEqual(d["già contattata"], 2)
 
     def test_at6_order(self):
-        cfg = dict(CFG, website=dict(CFG["website"], real_site_mode="deprioritize"))
         ps = [place("sitovero", phone="333 000 0001", site="https://x.it", reviews=999),
               place("nosito_fisso", phone="0172 100001", reviews=20),
               place("social_cell", phone="333 000 0002", site="https://instagram.com/x", reviews=20),
+              place("weak_cell", phone="333 000 0004", site="https://x.wixsite.com/y", reviews=20),
               place("nosito_cell", phone="333 000 0003", reviews=20)]
-        leads, _ = lf.build_leads(ps, cfg)
+        leads, _ = lf.build_leads(ps, CFG)
         self.assertEqual([l["place_id"] for l in leads],
-                         ["nosito_cell", "social_cell", "nosito_fisso", "sitovero"])
+                         ["nosito_cell", "weak_cell", "social_cell", "nosito_fisso", "sitovero"])
 
     def test_at7_config(self):
         ps = [place("A", reviews=20)]
@@ -67,7 +69,8 @@ class Tests(unittest.TestCase):
     def test_filters(self):
         ps = [place("closed", status="CLOSED_PERMANENTLY"), place("out", addr="10100 Torino TO"),
               place("real", site="https://x.it")]
-        leads, d = lf.build_leads(ps, CFG)
+        excl = dict(CFG, website=dict(CFG["website"], real_site_mode="exclude"))
+        leads, d = lf.build_leads(ps, excl)
         self.assertEqual(leads, [])
         self.assertEqual(d, {"non operativa": 1, "fuori area": 1, "sito vero": 1})
 

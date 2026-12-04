@@ -58,7 +58,7 @@ def normalize_phone(raw):
 
 
 def classify_website(url, cfg):
-    """'none' | 'social_only' | 'real_site'."""
+    """'none' | 'social_only' | 'weak_site' (da ristrutturare) | 'real_site'."""
     if not url or not url.strip():
         return "none"
     u = url.strip()
@@ -77,6 +77,11 @@ def classify_website(url, cfg):
         h = rule["host"]
         if (host == h or host.endswith("." + h)) and path.startswith(rule["path_prefix"]):
             return "social_only"
+    for d in wcfg.get("weak_site_domains", []):
+        if host == d or host.endswith("." + d):
+            return "weak_site"
+    if wcfg.get("weak_if_http") and parsed.scheme == "http":
+        return "weak_site"
     return "real_site"
 
 
@@ -87,7 +92,7 @@ def in_area(address, cfg):
 
 def priority_score(site_class, is_mobile, cfg):
     p = cfg["priority"]
-    tier = {"none": p["no_site"], "social_only": p["social_only"], "real_site": p["real_site"]}[site_class]
+    tier = {"none": p["no_site"], "social_only": p["social_only"], "weak_site": p["weak_site"], "real_site": p["real_site"]}[site_class]
     return tier + (p["mobile"] if is_mobile else 0)
 
 
